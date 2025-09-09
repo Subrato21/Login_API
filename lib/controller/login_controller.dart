@@ -1,43 +1,36 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:http/http.dart' as http;
+import 'package:login_api/services/login_services.dart';
 
 class LoginController extends GetxController {
   final usernameController = TextEditingController().obs;
   final passwordController = TextEditingController().obs;
 
-  RxBool loading = false.obs;
+  RxBool isLoading = false.obs;
   RxString errorMessage = ''.obs;
 
-  void loginApi() async {
-    loading.value = true;
-    try {
-      final response = await http.post(
-        Uri.parse('https://api.wediscount.org/api/v1/Login'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'userName': usernameController.value.text,
-          'password': passwordController.value.text,
-        }),
-      );
-      //var data = jsonDecode(response.body);
-      print("Status Code: ${response.statusCode}");
-      print("Response Body: ${response.body}");
+  final LoginServices _loginService = LoginServices();
 
-      if (response.statusCode == 200) {
-        loading.value = false;
-        Get.snackbar('Login Successful', 'Congratulations');
+  void loginApi() async {
+    isLoading(true);
+    errorMessage('');
+
+    try {
+      final success = await _loginService.login(
+        usernameController.value.text,
+        passwordController.value.text,
+      );
+
+      if (success) {
+        Get.snackbar('Login Successful', 'Congratulations!');
       } else {
-        loading.value = false;
-        Get.snackbar('Login Failed', 'Invalid credentials');
+        Get.snackbar('Login Failed', 'Invaild credentials');
       }
     } catch (e) {
-      loading.value = false;
-      errorMessage.value = e.toString();
+      errorMessage(e.toString());
       Get.snackbar('Exception', errorMessage.value);
+    } finally {
+      isLoading(false);
     }
   }
 }

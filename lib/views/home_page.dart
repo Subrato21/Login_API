@@ -33,8 +33,8 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 50),
             Obx(() {
               return InkWell(
-                onTap: controller.loading.value ? null : controller.loginApi,
-                child: controller.loading.value
+                onTap: controller.isLoading.value ? null : controller.loginApi,
+                child: controller.isLoading.value
                     ? const CircularProgressIndicator()
                     : Container(
                         height: 45,
